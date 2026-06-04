@@ -1,27 +1,50 @@
 "use client";
 
-import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import CardsSection from "../card/CardsSection";
+import { useRef } from "react";
+import { gsap, SplitText } from "@/lib/gsap";
+import { useMagnetic } from "@/hooks/useMagnetic";
+import AtelierLogo from "../atelier-logo/AtelierLogo";
 
 const Hero = () => {
   const containerRef = useRef<HTMLElement>(null);
+  const buttonRef = useMagnetic<HTMLButtonElement>({ strength: 0.4 });
 
   useGSAP(
     () => {
-      const tl = gsap.timeline({
-        defaults: { duration: 1, ease: "power3.out" },
+      const titleSplit = new SplitText('[data-animate="hero-title"]', {
+        type: "chars",
+      });
+      const subtitleSplit = new SplitText('[data-animate="hero-subtitle"]', {
+        type: "words",
       });
 
-      tl.from('[data-animate="hero-title"]', { y: 100, opacity: 0 }).from(
-        '[data-animate="hero-subtitle"]',
-        { y: 100, opacity: 0 },
-        "-=0.5",
+      const tl = gsap.timeline({
+        defaults: { duration: 0.8, ease: "power3.out" },
+      });
+
+      tl.from(titleSplit.chars, {
+        y: 100,
+        opacity: 0,
+        stagger: 0.04,
+      }).from(
+        subtitleSplit.words,
+        {
+          y: 30,
+          opacity: 0,
+          stagger: 0.06,
+        },
+        "-=0.3",
       );
+
+      return () => {
+        titleSplit.revert();
+        subtitleSplit.revert();
+      };
     },
     { scope: containerRef },
   );
+
   return (
     <section
       ref={containerRef}
@@ -37,7 +60,14 @@ const Hero = () => {
         A Next.js + GSAP Boilerplate for Animated Web Experiences
       </p>
 
-      <CardsSection />
+      <button
+        ref={buttonRef}
+        className="rounded-full bg-neutral-100 px-8 py-3 text-sm font-medium uppercase tracking-wider text-neutral-900 transition-colors hover:bg-neutral-200"
+      >
+        Explore Work
+      </button>
+
+      <AtelierLogo />
     </section>
   );
 };
